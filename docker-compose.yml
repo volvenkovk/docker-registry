@@ -1,0 +1,24 @@
+services:
+  registry:
+    image: registry:2
+    restart: always
+    environment:
+      REGISTRY_HTTP_ADDR: "0.0.0.0:5000"
+      REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY: /var/lib/registry
+      REGISTRY_HTTP_HOST: "https://example.com:8443"
+    volumes:
+      - ./data:/var/lib/registry
+
+  nginx:
+    image: nginx:alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "8443:443"
+    volumes:
+      - ./nginx-registry.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt/live/example.com/fullchain.pem:/etc/nginx/certs/fullchain.pem:ro
+      - /etc/letsencrypt/live/example.com/privkey.pem:/etc/nginx/certs/privkey.pem:ro
+      - ./htpasswd:/etc/nginx/htpasswd:ro
+    depends_on:
+      - registry
